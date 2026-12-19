@@ -1,97 +1,109 @@
-# System Info Gather 
+<p align="center">
+  <img src="docs/assets/header.gif" alt="System Info Gather: Windows system details saved to dated text files" width="100%">
+</p>
 
-## 📝 Description
-System Info Gather is a script designed to automate the gathering of system information, including hardware and software details, for IT analysis purposes. It provides a convenient way to retrieve various types of system data, saving time and effort for IT analysts. Currently, the script includes network information and system info gathering commands. In addition, there are additional commands mentioned in the "Commands.txt" and "command-book.xlsx" files
-<br><br>
+<p align="center">
+  <img src="https://img.shields.io/badge/VBScript-Windows%20Script%20Host-0078D4?logo=windows&logoColor=white" alt="VBScript on Windows Script Host">
+  <img src="https://img.shields.io/badge/platform-Windows-0078D4" alt="Windows">
+  <img src="https://img.shields.io/badge/VBScript-being%20deprecated-orange" alt="VBScript is being deprecated">
+  <img src="https://img.shields.io/badge/license-MIT-green" alt="MIT licence">
+</p>
 
-## ✨ Features
-<lu>
-<ul>
-  <li>Run on any Windows computer without the need to install additional software or scripts.</li>
-  <li>Ability to customize the script to fulfill specific tasks, reducing the need for manual intervention.</li>
-  <li>Minimize mouse clicks and copy-paste actions by automating the process of gathering system information.</li>
-  <li>Automatically transfer the collected data to a text file for easy organization and analysis.</li>
-  <li>Generated text files are named in a proper order, making it convenient to locate and reference specific reports.</li>
-</ul>
-<br>
+# System Info Gather
 
-<img align=right Width=40% src="https://media1.giphy.com/media/XIahGhbK5A685fyr8D/giphy.gif?cid=ecf05e47htzwy5clysxczuscolhuayx48nq6cehpfr5vnzj0&ep=v1_gifs_search&rid=giphy.gif&ct=g">
+A small VBScript for IT support. It asks where to save, runs a list of Command Prompt commands, and writes each command's output to its own dated text file, so you can collect a PC's details without copying and pasting from a console.
 
-## 🛠️ Technology Used
-<ul>
-  <li>Windows Script Host (WSH)</li>
-  <li>VBScript</li>
-  <li>CMD commands</li>
-  <li>Windows shortcuts</li>
-</ul>
-<br>
+Out of the box it runs `ipconfig /all` and `systeminfo`. You add more commands with one line each.
 
-## 📋 Prerequisites
-<ul>
-  <li>Windows operating system</li>
-  <li>Windows Script Host (usually pre-installed on Windows systems)</li>
-</ul>
-<br>
+<p align="center">
+  <img src="docs/assets/usage.gif" alt="Terminal: SystemInfoGather.cmd, or cscript //nologo Tester.vbs" width="80%">
+</p>
 
-## 🚀 Installation
-<ol>
-  <li>Clone or download the System Info Gather repository.</li>
-  <li>Run the script file "SystemInfoGather.lnk" using Windows Script Host.</li>
-</ol>
-<br>
+> [!WARNING]
+> **VBScript is being deprecated by Microsoft.** It is an optional Windows feature that is still on by default in Windows 11 24H2 and Windows Server 2025. Microsoft plans to turn it off by default in Windows client releases from 2027 (it can be added back under **Settings > System > Optional features**) and to remove it after that. See [VBScript deprecation: timelines and next steps](https://techcommunity.microsoft.com/blog/windows-itpro-blog/vbscript-deprecation-timelines-and-next-steps/4148301). A PowerShell version would be the long-term replacement.
 
-## 💡 Usage
-<ol>
-  <li>Double-click on the <code>SystemInfoGather.lnk</code> shortcut file.</li>
-  <li>The script will open a command prompt window and prompt you to select a directory to store the output files.</li>
-  <li>Select the desired directory using the folder browser dialog.</li>
-  <li>The script will start gathering system information and executing various commands while displaying.</li>
-  <li>Once the process is complete, the script will generate text files with the collected information in the selected directory.</li>
-</ol>
-<br>
+## How it works
 
-## ⚙️ Configuration
-<p>The System Info Gather tool allows you to customize the commands and information you want to gather. Follow these steps to add your own commands:</p>
-<ol>
-  <li>Open the <code>Tester.vbs</code> file in a text editor.</li>
-  <li>Locate the <em>Executable Commands</em> section.</li>
-  <li>Add your desired command using the following format:<br>
-    <code>PerformCommand "CMD-command-here", "File name"</code></li>
-  <li>Save the changes to the <code>Tester.vbs</code> file.</li>
-  <li>Run the <code>SystemInfoGather.lnk</code> shortcut file as described in the "Usage" section.</li>
-  <li>The modified command will be executed during the script's execution, and the output will be stored in a text file.</li>
-</ol>
-<p>Repeat the above steps to add more commands or customize the existing ones according to your needs. Ensure that the commands you add are compatible with the Windows Command Prompt environment.</p>
-<br>
+1. Shows a banner, then opens a folder picker.
+2. Asks you to confirm the folder. Cancelling asks whether to quit.
+3. For each `PerformCommand` line in `Tester.vbs`, runs the command through `cmd.exe`, shows the output in the console and saves it, errors included, to a file named:
 
-## 📂 File Structure
-<ul>
-  <li><code>SystemInfoGather.lnk</code></li>
-  <li><code>Tester.vbs</code></li>
-  <li><code>Commands.txt</code></li>
-  <li><code>Command-book.xlsx</code></li>
-  <li><code>README.md</code></li>
-</ul>
-<br>
+   ```text
+   yyyymmdd-COMPUTERNAME-USERNAME-<label>.txt
+   ```
 
-## 🚦 Troubleshooting
-<li>If you encounter any errors related to insufficient privileges or access denied, it may be due to the script requiring administrative privileges to gather certain system information. In such cases, you can try running the script with administrative rights to resolve the issue.</li>
-<li>To run the script as an administrator:</li>
-<ol>
-  <li>Right-click on the <code>SystemInfoGather.lnk</code> shortcut file.</li>
-  <li>Select "Run as administrator" from the context menu.</li>
-</ol>
-<li>By running the script with administrative privileges, you ensure that it has the necessary permissions to access and retrieve the desired system information.</li>
+   For example `20261219-PC01-jsmith-IP Check.txt`. Files are saved as Unicode text.
+4. Says where the files are and offers to open the folder in Explorer.
 
-<br>
+## Requirements
 
-## 🤝 Contributions
-Contributions to the System Info Gather project are welcome. Please follow the guidelines outlined in the CONTRIBUTING.md file.
-<br><br>
+- Windows with **Windows Script Host** and the **VBScript** optional feature (on by default today; see the warning above)
+- No other software
+- Some commands need an administrator prompt to return full results
 
-## 📄 License
-This project is licensed under the MIT License.
-<br><br>
+## Usage
 
-## 🙏 Acknowledgements
-Special thanks to the contributors and the open-source community for their support and valuable feedback.
+1. Download or clone this repo to a folder, for example `C:\SystemInfoGather`.
+2. Double-click **`SystemInfoGather.cmd`**, or run it from a Command Prompt in that folder:
+
+   ```bat
+   SystemInfoGather.cmd
+   ```
+
+   You can also run the script directly:
+
+   ```bat
+   cscript //nologo Tester.vbs
+   ```
+
+3. Pick the folder for the reports and confirm it.
+4. When it finishes, choose **Yes** to open the folder.
+
+For commands that need admin rights, right-click `SystemInfoGather.cmd` and choose **Run as administrator**.
+
+## Adding commands
+
+Open `Tester.vbs`, find the `' Executable Commands` section and add a line:
+
+```vb
+PerformCommand "systeminfo | findstr /C:""OS Version""", "OS Version"
+```
+
+- The first value is the command. It runs through `cmd.exe`, so pipes (`|`) and built-in commands work.
+- The second value is the label used in the file name.
+- Inside a VBScript string, write a double quote as `""`.
+
+Ready-made lines are in [`Commands.txt`](Commands.txt). They use PowerShell `Get-CimInstance`, because **WMIC has been removed from current Windows 11 builds** ([Microsoft KB5067470](https://support.microsoft.com/kb/5067470)).
+
+[`Command-book.xlsx`](Command-book.xlsx) is an older list of ideas with descriptions. Many of its entries use WMIC, and some (`lscpu`, `cat /proc/cpuinfo`, `dmidecode`, `nvidia-smi`, `aticonfig`) are for Linux or need extra software, so check a command in a Command Prompt before adding it.
+
+Only add commands that read information. Don't add commands that ask a question and wait (for example `chkdsk /f /r` on the system drive): the script will hang.
+
+## Project layout
+
+```text
+.
+├── Tester.vbs             # the script
+├── SystemInfoGather.cmd   # launcher: runs Tester.vbs from this folder
+├── Commands.txt           # extra PerformCommand lines (PowerShell CIM)
+├── Command-book.xlsx      # older reference list of commands
+├── docs/assets/           # README GIFs
+├── CLAUDE.md              # rules for AI agents working on this repo
+└── LICENSE                # MIT
+```
+
+## Troubleshooting
+
+- **Empty or "Access is denied" output:** run `SystemInfoGather.cmd` as administrator. Errors are written into the report file so you can see them.
+- **Script doesn't start on a newer Windows build:** check that the VBScript optional feature is installed.
+- **A command hangs:** it is probably waiting for input. Remove it from `Tester.vbs`.
+
+## Security notes
+
+- Report files contain the computer name, user name, IP and MAC addresses, installed software and similar details. Treat them as sensitive and don't commit or share them. Files that start with a date are git-ignored.
+- Don't add commands that collect secrets (for example the Windows product key) to reports you plan to share.
+- The old `SystemInfoGather.lnk` shortcut was replaced by `SystemInfoGather.cmd` because a shortcut stores the name and account ID of the machine it was made on. `*.lnk` files are now git-ignored.
+
+## License
+
+MIT. See [LICENSE](LICENSE).
