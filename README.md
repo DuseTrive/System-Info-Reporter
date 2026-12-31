@@ -95,6 +95,7 @@ Only add commands that read information. Don't add commands that ask a question 
 ## Troubleshooting
 
 - **Empty or "Access is denied" output:** run `SystemInfoGather.cmd` as administrator. Errors are written into the report file so you can see them.
+- **"Script file C:\Windows\System32\Tester.vbs not found" when run as administrator:** you are using the old `SystemInfoGather.lnk` shortcut. It ran `Tester.vbs` relative to the current folder, and an elevated window starts in `C:\Windows\System32`. Delete the shortcut and use `SystemInfoGather.cmd`, which finds `Tester.vbs` in its own folder (see [issue #1](https://github.com/DuseTrive/System-Info-Reporter/issues/1)).
 - **Script doesn't start on a newer Windows build:** check that the VBScript optional feature is installed.
 - **A command hangs:** it is probably waiting for input. Remove it from `Tester.vbs`.
 
