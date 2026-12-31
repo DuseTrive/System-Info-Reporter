@@ -2,7 +2,7 @@ Dim objShell, objFSO, outputPath, currentDate, objExec
 
 ' paddings
 topSpacing = String(5, vbCrLf) ' Add 5 lines of spacing at the top
-middleSpacing = String(1, vbCrLf) ' Add 5 lines of spacing at the top
+middleSpacing = String(1, vbCrLf) ' Add 1 line of spacing
 bottomSpacing = String(5, vbCrLf) ' Add 5 lines of spacing at the bottom
 
 Set objShell = CreateObject("WScript.Shell")
@@ -45,8 +45,8 @@ Do
 
         If answer = vbYes Then
             ' User confirmed to quit the program
-            MsgBox "The programme is quite", vbCritical, "Error"
-            WScript.Echo "The programme is quite"
+            MsgBox "The program will now quit.", vbCritical, "Error"
+            WScript.Echo "The program will now quit."
             WScript.Quit
         End If
     Else
@@ -65,24 +65,12 @@ Do
     End If
 Loop
 
-' Rest of the code...
+' Use the folder the user confirmed
 outputPath = folderPath
 
-
-' Get the selected folder path
-outputPath = folderDialog.Self.Path
-
-' Rest of the code...
-
-
-' Get the selected folder path
-outputPath = folderDialog.Self.Path
-
-' Execute the command to retrieve the current date in the desired format
-currentDate = objShell.Exec("%COMSPEC% /c echo %date:~10,4%%date:~4,2%%date:~7,2%").StdOut.ReadAll
-
-' Remove any line breaks or carriage returns from the current date
-currentDate = Replace(Replace(currentDate, vbCrLf, ""), vbCr, "")
+' Build the date as yyyymmdd from VBScript's own date functions.
+' (Slicing %date% only worked with a US date format; other regional formats gave wrong file names.)
+currentDate = Year(Now) & Right("0" & Month(Now), 2) & Right("0" & Day(Now), 2)
 
 '!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 ' You are free to Add any CMD Command below in order to Customize the information you need to Gather
@@ -104,7 +92,8 @@ PerformCommand "systeminfo", "System Info"
 ' Function to execute a command and write the output to a file
 Sub PerformCommand(command, commandType)
     Dim objExec, output, fileName, file, invalidChars, i
-    Dim heading, headingLength, equalSigns, equalSignsLength, spacing, topSpacing, bottomSpacing
+    Dim heading, headingLength, equalSigns, equalSignsLength, spacing
+    ' topSpacing and bottomSpacing are the script-level values set at the top
 
     ' Define characters not allowed in filenames
     invalidChars = Array("<", ">", ":", """", "/", "\", "|", "?", "*")
@@ -117,8 +106,8 @@ Sub PerformCommand(command, commandType)
         fileName = Replace(fileName, invalidChars(i), "")
     Next
 
-    ' Create the output file
-    Set file = objFSO.CreateTextFile(objFSO.BuildPath(outputPath, fileName), True)
+    ' Create the output file as Unicode so non-ASCII command output (names, paths, other languages) can be written
+    Set file = objFSO.CreateTextFile(objFSO.BuildPath(outputPath, fileName), True, True)
 
     ' Set the heading and format it for display
     heading = "=== " & commandType & " ==="
@@ -141,8 +130,9 @@ Sub PerformCommand(command, commandType)
     file.WriteLine equalSigns
     file.WriteLine bottomSpacing
 
-    ' Execute the command and write the output to the file and CMD window
-    Set objExec = objShell.Exec(command)
+    ' Execute the command through cmd.exe so pipes (|) and built-in commands work,
+    ' and merge error output (2>&1) so "access denied" messages end up in the file too
+    Set objExec = objShell.Exec("%COMSPEC% /c " & command & " 2>&1")
     Do While Not objExec.StdOut.AtEndOfStream
         output = objExec.StdOut.ReadLine
         file.WriteLine output
@@ -172,7 +162,7 @@ FinAnswer = MsgBox("Files have been saved in the following location:" & vbCrLf &
 
 If FinAnswer = vbYes Then
     ' Open folder location
-    objShell.Run "explorer.exe " & outputPath
+    objShell.Run "explorer.exe """ & outputPath & """"
 End If
 
 ' End of the script

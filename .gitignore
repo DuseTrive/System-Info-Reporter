@@ -1,4 +1,14 @@
-# Ignore files starting with a number
+# Report files the script writes (names start with the date, e.g. 20261219-PC-user-IP Check.txt)
 /[0-9]*
+
+# Old local copies of the script
 /Tester2.vbs
 /Tester Copy.vbs
+
+# Shortcuts hold the creating machine's name and account ID; use SystemInfoGather.cmd instead
+*.lnk
+
+# Editor and OS files
+Thumbs.db
+desktop.ini
+.vscode/

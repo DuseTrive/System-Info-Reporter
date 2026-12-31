@@ -1,16 +1,30 @@
+' Extra commands you can copy into the "Executable Commands" section of Tester.vbs.
+' Lines that start with ' are comments. Inside a VBScript string, write a double quote as "".
+'
+' WMIC has been removed from current Windows 11 builds, so the WMIC lines from earlier versions
+' of this file are replaced with PowerShell Get-CimInstance, which reads the same WMI classes.
 
 PerformCommand "ipconfig /all", "IP Check"
 PerformCommand "systeminfo", "System Info"
-PerformCommand "wmic cpu get Name, Manufacturer, MaxClockSpeed, NumberOfCores", "CPU Info"
-PerformCommand "wmic path Win32_VideoController get Name, AdapterCompatibility, DriverVersion", "GPU Info"
-PerformCommand "wmic path Win32_OperatingSystem get Name, Caption, OSArchitecture, InstallDate, SerialNumber", "Operating System Info"
-PerformCommand "wmic path Win32_Product get Name, Version, Vendor, InstallDate", "Installed Software Info"
-PerformCommand "sfc /scannow", "System File Checker"
-PerformCommand "chkdsk /f /r", "Disk Check"
-PerformCommand "wmic path Win32_PerfFormattedData_PerfOS_Memory get CommittedBytes, FreeAndZeroPageListBytes, CacheBytes, PoolPagedBytes, PoolNonpagedBytes", "Memory Info"
-PerformCommand "wmic path Win32_PerfFormattedData_PerfOS_Processor get Name, PercentProcessorTime", "Processor Usage"
-PerformCommand "wmic path Win32_PerfFormattedData_PerfDisk_PhysicalDisk get Name, AvgDiskQueueLength, PercentDiskTime", "Disk Usage"
-PerformCommand "wmic path Win32_PerfFormattedData_Tcpip_NetworkInterface get Name, BytesTotalPersec, BytesReceivedPersec, BytesSentPersec", "Network Usage"
-PerformCommand "wmic path Win32_PerfFormattedData_PerfOS_System get ProcessorQueueLength", "System Queue Length"
-PerformCommand "wmic path Win32_PerfFormattedData_PerfOS_PagingFile get Name, PercentUsage", "Page File Usage"
-PerformCommand "wmic path SoftwareLicensingService get OA3xOriginalProductKey", "Windows License Key"
+PerformCommand "powershell -NoProfile -Command ""Get-CimInstance Win32_Processor | Select-Object Name, Manufacturer, MaxClockSpeed, NumberOfCores | Format-List""", "CPU Info"
+PerformCommand "powershell -NoProfile -Command ""Get-CimInstance Win32_VideoController | Select-Object Name, AdapterCompatibility, DriverVersion | Format-List""", "GPU Info"
+PerformCommand "powershell -NoProfile -Command ""Get-CimInstance Win32_OperatingSystem | Select-Object Name, Caption, OSArchitecture, InstallDate, SerialNumber | Format-List""", "Operating System Info"
+PerformCommand "powershell -NoProfile -Command ""Get-CimInstance Win32_PerfFormattedData_PerfOS_Memory | Select-Object CommittedBytes, FreeAndZeroPageListBytes, CacheBytes, PoolPagedBytes, PoolNonpagedBytes | Format-List""", "Memory Info"
+PerformCommand "powershell -NoProfile -Command ""Get-CimInstance Win32_PerfFormattedData_PerfOS_Processor | Select-Object Name, PercentProcessorTime | Format-Table -AutoSize""", "Processor Usage"
+PerformCommand "powershell -NoProfile -Command ""Get-CimInstance Win32_PerfFormattedData_PerfDisk_PhysicalDisk | Select-Object Name, AvgDiskQueueLength, PercentDiskTime | Format-Table -AutoSize""", "Disk Usage"
+PerformCommand "powershell -NoProfile -Command ""Get-CimInstance Win32_PerfFormattedData_Tcpip_NetworkInterface | Select-Object Name, BytesTotalPersec, BytesReceivedPersec, BytesSentPersec | Format-Table -AutoSize""", "Network Usage"
+PerformCommand "powershell -NoProfile -Command ""Get-CimInstance Win32_PerfFormattedData_PerfOS_System | Select-Object ProcessorQueueLength | Format-List""", "System Queue Length"
+PerformCommand "powershell -NoProfile -Command ""Get-CimInstance Win32_PerfFormattedData_PerfOS_PagingFile | Select-Object Name, PercentUsage | Format-Table -AutoSize""", "Page File Usage"
+
+' Installed software. Read from the uninstall registry keys: querying Win32_Product makes
+' Windows Installer run a consistency check (and possible repair) on every MSI package.
+PerformCommand "powershell -NoProfile -Command ""Get-ItemProperty HKLM:\Software\Microsoft\Windows\CurrentVersion\Uninstall\*, HKLM:\Software\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall\* | Where-Object DisplayName | Select-Object DisplayName, DisplayVersion, Publisher, InstallDate | Sort-Object DisplayName | Format-Table -AutoSize""", "Installed Software Info"
+
+' Repair command (needs "Run as administrator"; changes system files if it finds problems):
+' PerformCommand "sfc /scannow", "System File Checker"
+
+' Not suitable for this script:
+' - "chkdsk /f /r" on the system drive asks a Yes/No question and waits, so the script would hang.
+'   Run it yourself in an administrator Command Prompt.
+' - The Windows product key (SoftwareLicensingService OA3xOriginalProductKey) is a secret.
+'   Do not write it to report files that you share.

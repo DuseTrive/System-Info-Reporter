@@ -1,0 +1,6 @@
+# Windows scripts keep CRLF line endings on checkout
+*.vbs text eol=crlf
+*.cmd text eol=crlf
+*.bat text eol=crlf
+*.txt text eol=crlf
+*.xlsx binary
